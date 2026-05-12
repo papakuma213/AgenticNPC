@@ -8,7 +8,7 @@ from src.model.tool import ToolRuntime, ToolResult
 from src.log.logging_config import setup_logger
 
 from app.session.session import Session
-from app.schema.chat import ChatRequest, ToolResultRequest, AgentRequest, FinalResponse, ToolUseResponse, AgentResponse
+from app.schema.chat import AgentRequest, AgentResponse
 
 
 logger = setup_logger("agent")
@@ -25,11 +25,11 @@ class ReActAgent:
 
         self.state: AgentState = AgentState.IDLE
 
-    def handleChat(self, request: ChatRequest) -> dict:
+    def handleUserInput(self, request: AgentRequest) -> dict:
         message = request.message
         return {"role": "user", "content": message}
     
-    def handleToolResult(self, request: ToolResultRequest) -> dict:
+    def handleToolResult(self, request: AgentRequest) -> dict:
         tool_use_id = request.tool_use_id
         tool_result = request.tool_result
 
@@ -40,8 +40,9 @@ class ReActAgent:
 
     async def run(self, request: AgentRequest, session: Session) -> AgentResponse:
         messages = session.messages
-        if request.type == "chat":
-            messages.append(self.handleChat(request))
+        request_id = request.request_id
+        if request.type == "user_input":
+            messages.append(self.handleUserInput(request))
         elif request.type == "tool_result":
             messages.append(self.handleToolResult(request))
         else:
@@ -70,14 +71,16 @@ class ReActAgent:
 
                     final_anwser = "\n".join(texts)
                     logger.info(f"生成最终回答: {final_anwser}")
-                    return FinalResponse(
+                    return AgentResponse(
+                        type="final",
                         session_id=session.id,
+                        request_id=request_id,
                         reply=final_anwser
                     )
 
                 tool_name = None
                 tool_use_id = None
-                input_schema = None
+                args = None
 
                 for block in response.content:
                     if block.type == "text":
@@ -86,22 +89,24 @@ class ReActAgent:
                         logger.info(f"调用工具：{block.name}")
                         tool_name = block.name
                         tool_use_id = block.id
-                        input_schema = block.input
+                        args = block.input
 
                 reply = "\n".join(texts)
 
                 tool = tool_manager.get(tool_name)
 
                 if tool.runtime == ToolRuntime.UNITY:
-                    return ToolUseResponse(
+                    return AgentResponse(
+                        type="tool_use",
                         session_id=session.id,
+                        request_id=request_id,
                         reply=reply,
                         tool_use_id=tool_use_id,
                         tool_name=tool_name,
-                        input_schema=input_schema
+                        args=args
                     )
                 else:
-                    tool_result: ToolResult = tool(**input_schema)
+                    tool_result: ToolResult = tool(**args)
                     result = [{"type": "tool_result", "tool_use_id": tool_use_id, "content": tool_result}]
                     messages.append({"role": "user", "content": result})
                     continue

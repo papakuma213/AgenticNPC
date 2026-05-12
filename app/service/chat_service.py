@@ -1,18 +1,17 @@
 from uuid import uuid4
 
-from src.agent.chat import ChatAgent
+from src.agent.react import ReActAgent
 
-from app.session.session import Session
 from app.session.session_store import SessionStore
-from app.schema.chat import ChatRequest, ChatResponse
+from app.schema.chat import AgentRequest, AgentResponse
 
 
 class ChatService:
     def __init__(self, store: SessionStore):
         self.store = store
-        self.agent = ChatAgent()
+        self.agent = ReActAgent()
 
-    async def chat(self, req: ChatRequest) -> ChatResponse:
+    async def chat(self, req: AgentRequest) -> AgentResponse:
         session_id = req.session_id
 
         if session_id is None:
@@ -22,12 +21,9 @@ class ChatService:
         if session is None:
             session = self.store.create(session_id)
 
-        reply = await self.agent.chat(
+        response: AgentResponse = await self.agent.run(
             session=session,
-            message=req.message
+            request=req
         )
 
-        return {
-            "session_id": session.id,
-            "reply": reply
-        }
+        return response

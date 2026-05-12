@@ -3,6 +3,7 @@ from typing import Union, Literal
 from pydantic import BaseModel, Field
 
 
+"""
 class ChatRequest(BaseModel):
     session_id: str | None = Field(default=None)
     request_id: str
@@ -45,3 +46,29 @@ AgentResponse = Union[
     ToolUseResponse,
     FinalResponse
 ]
+"""
+
+
+class AgentRequest(BaseModel):
+    type: Literal["tool_result", "user_input"]
+
+    session_id: str | None = None
+    request_id: str | None = None
+
+    message: str | None = None
+
+    tool_use_id: str | None = None
+    tool_result: dict | str | None = None
+
+
+class AgentResponse(BaseModel):
+    type: Literal["tool_use", "final"]
+
+    session_id: str | None = None
+    request_id: str | None = None
+
+    reply: str | None = None
+
+    tool_use_id: str | None = None
+    tool_name: str | None = None
+    args: dict | None = None

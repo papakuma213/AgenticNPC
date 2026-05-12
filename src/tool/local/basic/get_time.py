@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from src.model.tool import BaseTool
+from src.model.tool import BaseTool, ToolRuntime
 
 
 class GetTimeTool(BaseTool):
@@ -13,6 +13,7 @@ class GetTimeTool(BaseTool):
         "properties": {},
         "required": []
     }
+    runtime = ToolRuntime.AGENT
 
     def execute(self):
         current_time = datetime.now().isoformat()
