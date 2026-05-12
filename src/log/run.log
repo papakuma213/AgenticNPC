@@ -1,0 +1,2 @@
+2026-05-10 20:38:04,216 | ERROR | chat_agent | LLM调用失败: Missing required arguments; Expected either ('max_tokens', 'messages' and 'model') or ('max_tokens', 'messages', 'model' and 'stream') arguments to be given
+2026-05-12 14:30:34,005 | INFO | tool | 注册工具: get_time
