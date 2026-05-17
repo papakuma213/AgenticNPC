@@ -12,3 +12,6 @@ class PerceiveEnvironmentTool(BaseTool):
         "required": []
     }
     runtime = ToolRuntime.UNITY
+
+    def execute(self, **kwargs):
+        raise RuntimeError("perceive_environment must be executed by Unity client")

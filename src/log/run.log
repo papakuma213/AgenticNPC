@@ -1,2 +1,10 @@
-2026-05-10 20:38:04,216 | ERROR | chat_agent | LLM调用失败: Missing required arguments; Expected either ('max_tokens', 'messages' and 'model') or ('max_tokens', 'messages', 'model' and 'stream') arguments to be given
-2026-05-12 14:30:34,005 | INFO | tool | 注册工具: get_time
+2026-05-15 17:00:53,343 | INFO | agent | 生成最终回答: 嘿，你好呀！怎么了？😎
+2026-05-15 17:01:47,493 | INFO | agent | 生成最终回答: 我叫CoCo，19岁。你呢？
+2026-05-15 17:02:01,794 | INFO | rag | 新增或更新: 2799c54f-b9fd-4c5c-90ee-20c1de590eeb-用户第一次与CoCo见面，询问了CoCo的名字
+2026-05-15 17:02:46,346 | INFO | agent | 调用工具：perceive_environment
+2026-05-15 17:02:51,993 | INFO | agent | 生成最终回答: 嗯...目前就看到一张床，空荡荡的。
+
+喂，没名字的家伙，你有没有什么线索？为什么我们会在这儿？
+2026-05-15 17:03:09,155 | INFO | rag | 新增或更新: 2a27b1af-0c0b-46cf-a431-6f258971005f-用户忘记了自己的名字
+2026-05-15 17:03:24,311 | INFO | rag | 新增或更新: 604f9de7-5aa0-45da-bc13-2fd1f420a7fa-用户和CoCo需要一起在世界中生存
+2026-05-15 17:03:33,666 | INFO | rag | 新增或更新: ba58fd0f-e798-4882-941a-5b93b9055ff0-当前处于一个神秘环境，目前只发现一张空床

@@ -10,6 +10,11 @@ from src.log.logging_config import setup_logger
 logger = setup_logger("tool")
 
 
+class ToolName(str, Enum):
+    get_time = "get_time"
+    perceive_environment = "perceive_environment"
+
+
 class ToolRuntime(str, Enum):
     AGENT = "agent"
     UNITY = "unity"

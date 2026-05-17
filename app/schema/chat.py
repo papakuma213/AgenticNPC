@@ -1,4 +1,4 @@
-from typing import Union, Literal
+from typing import Union, Literal, Any
 
 from pydantic import BaseModel, Field
 
@@ -50,22 +50,22 @@ AgentResponse = Union[
 
 
 class AgentRequest(BaseModel):
-    type: Literal["tool_result", "user_input"]
+    type: Literal["tool_result", "user_input", "event"]
 
     session_id: str | None = None
-    request_id: str | None = None
+    request_id: int | None = None
 
     message: str | None = None
 
     tool_use_id: str | None = None
-    tool_result: dict | str | None = None
+    tool_result: Any | None = None
 
 
 class AgentResponse(BaseModel):
-    type: Literal["tool_use", "final"]
+    type: Literal["tool_use", "final_answer"]
 
     session_id: str | None = None
-    request_id: str | None = None
+    request_id: int | None = None
 
     reply: str | None = None
 

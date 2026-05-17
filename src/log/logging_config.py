@@ -3,7 +3,7 @@ from pathlib import Path
 
 def setup_logger(
     name,
-    log_file='src/log/run.log',
+    log_file='src/log/log/run.log',
     level=logging.INFO,
 ):
     Path(log_file).parent.mkdir(parents=True, exist_ok=True)
