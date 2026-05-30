@@ -24,7 +24,7 @@ def setup_logger(
     
     return logger
 
-def clean_log(log_file: str = "src/log/run.log") -> None:
+def clean_log(log_file: str = "src/log/log/run.log") -> None:
     path = Path(log_file)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("", encoding="utf-8")

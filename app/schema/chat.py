@@ -52,6 +52,7 @@ AgentResponse = Union[
 class AgentRequest(BaseModel):
     type: Literal["tool_result", "user_input", "event"]
 
+    agent_id: str | None = None
     session_id: str | None = None
     request_id: int | None = None
 
@@ -64,6 +65,7 @@ class AgentRequest(BaseModel):
 class AgentResponse(BaseModel):
     type: Literal["tool_use", "final_answer"]
 
+    agent_id: str | None = None
     session_id: str | None = None
     request_id: int | None = None
 

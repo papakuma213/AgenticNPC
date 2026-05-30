@@ -1,4 +1,5 @@
 import json
+import asyncio
 
 from src.client.llm import LLMClient
 from src.client.tool import tool_manager
@@ -8,6 +9,7 @@ from src.model.tool import ToolRuntime, ToolResult
 from src.memory.memory_system import MemorySystem
 from src.model.memory import ToolTrace, InteractionEpisode
 from src.log.logging_config import setup_logger
+from src.prompt.template.character import chat_user_prompt, event_user_prompt
 
 from app.session.session import Session
 from app.schema.chat import AgentRequest, AgentResponse
@@ -30,20 +32,38 @@ class ReActAgent:
         self.memory_system = MemorySystem()
         self.current_interaction = InteractionEpisode(tool_traces=[])
 
-    def handleUserInput(self, request: AgentRequest) -> dict:
+    async def handleUserInput(self, request: AgentRequest) -> dict:
         message = request.message
+        logger.info(f"获取对话: {message}")
         self.current_interaction.user_message = message
-        return {"role": "user", "content": message}
+
+        memories = await self.memory_system.retrieval_memories(message)
+
+        user_prompt = chat_user_prompt.render(user_message=message, memories=memories)
+
+        return {"role": "user", "content": user_prompt}
     
     def handleToolResult(self, request: AgentRequest) -> dict:
         tool_use_id = request.tool_use_id
         tool_result = json.dumps(request.tool_result, ensure_ascii=False)
+
+        logger.info(f"工具调用结果: {tool_result}")
 
         self.current_interaction.tool_traces[-1].result = tool_result
 
         result = [{"type": "tool_result", "tool_use_id": tool_use_id, "content": tool_result}]
         
         return {"role": "user", "content": result}
+    
+    async def handleEvent(self, request: AgentRequest) -> dict:
+        message = request.message
+        logger.info(f"获取事件: {message}")
+
+        memories = await self.memory_system.retrieval_memories(message)
+
+        user_prompt = event_user_prompt.render(user_message=message, memories=memories)
+
+        return {"role": "user", "content": user_prompt}
     
     async def update_memory_system(self):
         if self.current_interaction is None:
@@ -56,9 +76,11 @@ class ReActAgent:
         messages = session.messages
         request_id = request.request_id
         if request.type == "user_input":
-            messages.append(self.handleUserInput(request))
+            messages.append(await self.handleUserInput(request))
         elif request.type == "tool_result":
             messages.append(self.handleToolResult(request))
+        elif request.type == "event":
+            messages.append(await self.handleEvent(request))
         else:
             logger.info(f"位置的请求类型: {request.type}")
 
@@ -85,15 +107,17 @@ class ReActAgent:
                         if block.type == "text":
                             texts.append(block.text)
 
-                    final_answer = "\n".join(texts)
+                    final_answer = "\n".join(texts).strip()
                     logger.info(f"生成最终回答: {final_answer}")
 
                     self.current_interaction.assistant_response = final_answer
-                    await self.update_memory_system()
+                    asyncio.create_task(
+                        self.update_memory_system()
+                    )
 
                     return AgentResponse(
                         type="final_answer",
-                        session_id=session.id,
+                        agent_id=request.agent_id,
                         request_id=request_id,
                         reply=final_answer
                     )
@@ -106,7 +130,7 @@ class ReActAgent:
                     if block.type == "text":
                         texts.append(block.text)
                     elif block.type == "tool_use":
-                        logger.info(f"调用工具：{block.name}")
+                        logger.info(f"调用工具：{block.name} - {block.input}")
                         tool_name = block.name
                         tool_use_id = block.id
                         args = block.input
@@ -115,20 +139,23 @@ class ReActAgent:
 
                 reply = "\n".join(texts)
 
+                logger.info(f"工具调用时的思考: {reply}")
+
                 tool = tool_manager.get(tool_name)
 
                 if tool.runtime == ToolRuntime.UNITY:
                     return AgentResponse(
                         type="tool_use",
-                        session_id=session.id,
+                        agent_id=request.agent_id,
                         request_id=request_id,
-                        reply=reply,
                         tool_use_id=tool_use_id,
                         tool_name=tool_name,
                         args=args
                     )
                 else:
                     tool_result: ToolResult = tool(**args)
+
+                    logger.info(f"工具调用结果: {tool_result.model_dump_json()}")
 
                     self.current_interaction.tool_traces[-1].result = tool_result.output
 

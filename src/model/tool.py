@@ -13,6 +13,8 @@ logger = setup_logger("tool")
 class ToolName(str, Enum):
     get_time = "get_time"
     perceive_environment = "perceive_environment"
+    move_to_target = "move_to_target"
+    interact = "interact"
 
 
 class ToolRuntime(str, Enum):

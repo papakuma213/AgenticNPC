@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 from src.model.tool import ToolName
 
-from src.prompt.template.character import character_system_prompt
+from src.prompt.template.character import aiko_system_prompt
 
 
 load_dotenv()
@@ -27,9 +27,9 @@ class LLMConfig(BaseModel):
 class AgentConfig(BaseModel):
     name: str = Field(default="default")
     model_name: str = Field(default="glm-5")
-    system_prompt: str = character_system_prompt
+    system_prompt: str = aiko_system_prompt
     max_tokens: int = Field(default=8000)
-    tools: List[ToolName] = [ToolName.get_time, ToolName.perceive_environment]
+    tools: List[ToolName] = [ToolName.perceive_environment, ToolName.move_to_target, ToolName.interact]
 
 
 class EmbeddingConfig(BaseModel):

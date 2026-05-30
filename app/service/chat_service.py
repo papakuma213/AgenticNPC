@@ -12,14 +12,16 @@ class ChatService:
         self.agent = ReActAgent()
 
     async def chat(self, req: AgentRequest) -> AgentResponse:
+        """
         session_id = req.session_id
 
         if session_id is None:
             session_id = str(uuid4())
+        """
 
-        session = self.store.get(session_id)
+        session = self.store.get(req.agent_id)
         if session is None:
-            session = self.store.create(session_id)
+            session = self.store.create(req.agent_id)
 
         response: AgentResponse = await self.agent.run(
             session=session,
